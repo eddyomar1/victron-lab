@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulario RMA - Inversor/cargador Victron</title>
+  <style>
+    :root {
+      --blue: #145ea8;
+      --yellow: #f4b400;
+      --ink: #1f2937;
+      --muted: #667085;
+      --line: #d8dee8;
+      --panel: #ffffff;
+      --bg: #f5f7fb;
+      --danger: #b42318;
+      --ok: #067647;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--blue), #0e426f);
+      color: #fff;
+      border-bottom: 6px solid var(--yellow);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+      padding: 30px 0 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      color: #12263d;
+      border-radius: 7px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 10px 0 0;
+      color: #dbeafe;
+      font-size: 16px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .primary {
+      background: var(--yellow);
+      color: #152235;
+    }
+
+    .secondary {
+      background: #ffffff;
+      color: var(--blue);
+      border: 1px solid #cfe1f5;
+    }
+
+    .ghost {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    main {
+      padding: 26px 0 46px;
+    }
+
+    .statusbar {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e7edf5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--yellow), var(--blue));
+      transition: width 160ms ease;
+    }
+
+    .progress-text {
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 18px;
+      background: #eef4fb;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-number {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 7px;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .fields {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    label {
+      font-weight: 700;
+      color: #344054;
+    }
+
+    .question {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 170px;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .question label {
+      font-weight: 600;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 44px minmax(220px, 1fr) minmax(220px, 0.8fr);
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .step-index {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #e8f1fb;
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .step-copy {
+      display: grid;
+      gap: 4px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: #344054;
+    }
+
+    .step-detail {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .step-control {
+      display: grid;
+      gap: 8px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 10px 11px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      min-height: 42px;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid rgba(20, 94, 168, 0.18);
+      border-color: var(--blue);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .instruction {
+      margin: 0;
+      padding: 12px 14px;
+      background: #fff8df;
+      border-left: 4px solid var(--yellow);
+      color: #55420d;
+      border-radius: 0 7px 7px 0;
+    }
+
+    .note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .result-box {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+    }
+
+    footer {
+      padding: 18px 0 30px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .required-hint {
+      color: var(--danger);
+    }
+
+    .hidden-by-logic {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .hero,
+      .statusbar,
+      .question,
+      .step-item,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      .progress-text {
+        white-space: normal;
+      }
+    }
+
+    @media print {
+      header,
+      .statusbar,
+      footer,
+      .actions {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      section {
+        break-inside: avoid;
+        margin-bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <div>
+        <div class="brand"><span class="brand-mark">V</span> Evaluación técnica RMA</div>
+        <h1>Inversor/cargador Victron</h1>
+        <p class="subtitle">Formulario para registrar pruebas previas a la RMA, documentar síntomas y exportar los resultados para revisión técnica.</p>
+      </div>
+      <div class="actions" aria-label="Acciones del formulario">
+        <button class="primary" type="button" id="exportBtn">Exportar Excel</button>
+        <button class="secondary" type="button" id="printBtn">Imprimir</button>
+        <button class="ghost" type="button" id="clearBtn">Limpiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="statusbar" aria-live="polite">
+      <div class="progress" aria-label="Progreso del formulario"><span id="progressFill"></span></div>
+      <div class="progress-text" id="progressText">0 de 0 campos completados</div>
+    </div>
+
+    <form id="rmaForm">
+      <section>
+        <div class="section-head">
+          <div class="section-number">1</div>
+          <div>
+            <h2>Recepción y origen</h2>
+            <p class="section-note">Identifique de dónde viene el equipo, por qué se evalúa y el proyecto o almacén asociado.</p>
+          </div>
+        </div>
+        <div class="fields grid-2">
+          <div class="field">
+            <label for="fecha">Fecha del informe <span class="required-hint">*</span></label>
+            <input id="fecha" name="Fecha" type="date" required>
+          </div>
+          <div class="field">
+            <label for="fechaRecepcion">Fecha de recepción</label>
+            <input id="fechaRecepcion" name="Fecha de recepción" type="date">
+          </div>
+          <div class="field">
+            <label for="cliente">Cliente</label>
+            <input id="cliente" name="Cliente" type="text">
+          </div>
+          <div class="field">
+            <label for="proyecto">Proyecto o almacén <span class="required-hint">*</span></label>
+            <input id="proyecto" name="Proyecto o almacén" type="text" required placeholder="Nombre del proyecto o almacén">
+          </div>
+          <div class="field">
+            <label for="ubicacionProyecto">Ubicación del proyecto</label>
+            <input id="ubicacionProyecto" name="Ubicación del proyecto" type="text">
+          </div>
+          <div class="field">
+            <label for="origenEquipo">Origen del equipo <span class="required-hint">*</span></label>
+            <select id="origenEquipo" name="Origen del equipo" required>
+              <option value="">Seleccione</option>
+              <option>Instalado en proyecto</option>
+              <option>Regresó luego de instalación</option>
+              <option>Estaba en almacén</option>
+              <option>Falló durante programación</option>
+              <option>Falló durante pruebas internas</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="motivoIngreso">Motivo de ingreso</label>
+            <select id="motivoIngreso" name="Motivo de ingreso">
+              <option value="">Seleccione</option>
+              <option>No enciende</option>
+              <option>No comunica</option>
+              <option>Error al programar</option>
+              <option>Daño visible</option>
+              <option>Falla intermitente</option>
+              <option>Alarma o código de error</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tecnicoRecibe">Técnico que recibe</label>
+            <input id="tecnicoRecibe" name="Técnico que recibe" type="text">
+          </div>
+          <div class="field full">
+            <label for="detalleIngreso">Detalle del motivo de ingreso</label>
+            <textarea id="detalleIngreso" name="Detalle del motivo de ingreso" placeholder="Resumen corto de lo reportado por cliente, almacén o técnico de campo."></textarea>
+          </div>
+          <div class="field">
+            <label for="modelo">Modelo <span class="required-hint">*</span></label>
+            <select id="modelo" name="Modelo" required>
+              <option value="">Seleccione el modelo</option>
+              <optgroup label="MultiPlus-II 12V">
+                <option>MultiPlus-II 12V 3000VA 120V</option>
+                <option>MultiPlus-II 12V 3000VA 230V</option>
+                <option>MultiPlus-II 12V 4kVA 230V</option>
+                <option>MultiPlus-II 12V 5000VA 230V</option>
+              </optgroup>
+              <optgroup label="MultiPlus-II 24V">
+                <option>MultiPlus-II 24V 3000VA 120V</option>
+                <option>MultiPlus-II 24V 3000VA 230V</option>
+                <option>MultiPlus-II 24V 5000VA 120V</option>
+                <option>MultiPlus-II 24V 5000VA 230V</option>
+              </optgroup>
+              <optgroup label="MultiPlus-II 48V">
+                <option>MultiPlus-II 48V 3000VA 120V</option>
+                <option>MultiPlus-II 48V 3000VA 230V</option>
+                <option>MultiPlus-II 48V 4kVA 230V</option>
+                <option>MultiPlus-II 48V 4k5VA 230V</option>
+                <option>MultiPlus-II 48V 5000VA 120V</option>
+                <option>MultiPlus-II 48V 5000VA 230V</option>
+                <option>MultiPlus-II 48V 6k5VA 230V</option>
+                <option>MultiPlus-II 48V 8000VA 230V</option>
+                <option>MultiPlus-II 48V 10000VA 230V</option>
+                <option>MultiPlus-II 48V 15000VA 230V</option>
+              </optgroup>
+              <optgroup label="MultiPlus-II GX">
+                <option>MultiPlus-II GX 48V 3000VA 230V</option>
+                <option>MultiPlus-II GX 48V 5000VA 230V</option>
+              </optgroup>
+              <option>Otro MultiPlus-II / no listado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="referencia">Referencia del artículo</label>
+            <input id="referencia" name="Referencia del artículo" type="text">
+          </div>
+          <div class="field">
+            <label for="serie">Número de serie <span class="required-hint">*</span></label>
+            <input id="serie" name="Número de serie" type="text" required>
+          </div>
+          <div class="field">
+            <label for="fechaInstalacion">Fecha de la instalación</label>
+            <input id="fechaInstalacion" name="Fecha de la instalación" type="date">
+          </div>
+          <div class="field">
+            <label for="fechaFallo">Fecha del fallo</label>
+            <input id="fechaFallo" name="Fecha del fallo" type="date">
+          </div>
+          <div class="field full">
+            <label for="bateria">Tipo de batería, marca y capacidad total</label>
+            <textarea id="bateria" name="Tipo de batería, marca y capacidad total" placeholder="Ej. Litio 48 V, marca, Ah/kWh total"></textarea>
+          </div>
+          <div class="question full">
+            <label for="victronConnectPossible">¿Se puede conectar a VictronConnect con Bluetooth, MK3-USB u otra interfaz?</label>
+            <select id="victronConnectPossible" name="Se puede conectar a VictronConnect" required>
+              <option value="">Seleccione</option>
+              <option>Sí</option>
+              <option>No</option>
+              <option>No aplica</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div class="section-number">2</div>
+          <div>
+            <h2>Evaluación visual inicial</h2>
+            <p class="section-note">Inspección visual externa e interna antes de conectar alimentación o interfaces.</p>
+          </div>
+        </div>
+        <div class="fields" data-question-group>
+          <div class="question"><label for="q01">¿Presenta el equipo daños o corrosión interna causados por el agua?</label><select id="q01" name="Daños o corrosión interna por agua"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q02">¿Hay elementos internos muy sucios o polvo, hollín o aceite en el interior?</label><select id="q02" name="Suciedad, polvo, hollín o aceite interno"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q03">¿Hay objetos extraños dentro de la unidad, como tornillos, animales o insectos?</label><select id="q03" name="Objetos extraños dentro de la unidad"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q04">¿Tiene la unidad marcas de quemaduras internas o huele a quemado?</label><select id="q04" name="Quemaduras internas u olor a quemado"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q05">¿Presenta daños mecánicos en piezas internas?</label><select id="q05" name="Daños mecánicos internos"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q06">¿Presenta daños mecánicos externos, corrosión o daños causados por agua?</label><select id="q06" name="Daños externos, corrosión o agua"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q07">¿Tiene marcas de quemaduras o partes derretidas en la carcasa, o huele a quemado?</label><select id="q07" name="Quemaduras o partes derretidas en carcasa"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q08">¿Tiene daños mecánicos o de quemaduras en sus conectores eléctricos?</label><select id="q08" name="Daños en conectores eléctricos"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="visualEnergizarSeguro">¿La evaluación visual permite energizar el equipo para continuar pruebas?</label><select id="visualEnergizarSeguro" name="La evaluación visual permite energizar"><option value="">Seleccione</option><option>Sí, continuar pruebas</option><option>No, detener pruebas</option><option>Requiere aprobación</option></select></div>
+          <div class="field">
+            <label for="evidenciaVisual">Evidencia fotográfica o archivos relacionados</label>
+            <textarea id="evidenciaVisual" name="Evidencia fotográfica o archivos relacionados" placeholder="Indique nombres de fotos, enlaces o ubicación de los archivos."></textarea>
+          </div>
+          <div class="field">
+            <label for="notasRevision">Notas de evaluación visual</label>
+            <textarea id="notasRevision" name="Notas de evaluación visual"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div class="section-number">3</div>
+          <div>
+            <h2>Datos técnicos del sistema</h2>
+            <p class="section-note">Contexto del sistema donde se instaló, probó o almacenó el inversor.</p>
+          </div>
+        </div>
+        <div class="fields grid-2">
+          <div class="field">
+            <label for="voltajeNominalSistema">Voltaje nominal del sistema</label>
+            <select id="voltajeNominalSistema" name="Voltaje nominal del sistema">
+              <option value="">Seleccione</option>
+              <option>12 VDC</option>
+              <option>24 VDC</option>
+              <option>48 VDC</option>
+              <option>Otro</option>
+              <option>No aplica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tipoSistemaAc">Tipo de sistema AC</label>
+            <select id="tipoSistemaAc" name="Tipo de sistema AC">
+              <option value="">Seleccione</option>
+              <option>Monofásico</option>
+              <option>Bifásico</option>
+              <option>Trifásico</option>
+              <option>No aplica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="marcaBateria">Marca/modelo de batería</label>
+            <input id="marcaBateria" name="Marca/modelo de batería" type="text">
+          </div>
+          <div class="field">
+            <label for="capacidadBateria">Capacidad total del banco</label>
+            <input id="capacidadBateria" name="Capacidad total del banco" type="text" placeholder="Ej. 400 Ah / 20 kWh">
+          </div>
+          <div class="field">
+            <label for="proteccionesDc">Protecciones DC instaladas</label>
+            <input id="proteccionesDc" name="Protecciones DC instaladas" type="text" placeholder="Fusible, breaker, seccionador, calibre">
+          </div>
+          <div class="field">
+            <label for="proteccionesAc">Protecciones AC instaladas</label>
+            <input id="proteccionesAc" name="Protecciones AC instaladas" type="text">
+          </div>
+          <div class="field">
+            <label for="fuenteAc">Fuente AC conectada</label>
+            <select id="fuenteAc" name="Fuente AC conectada">
+              <option value="">Seleccione</option>
+              <option>Red eléctrica</option>
+              <option>Generador</option>
+              <option>Red y generador</option>
+              <option>Ninguna</option>
+              <option>No aplica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cargasConectadas">Cargas conectadas o reportadas</label>
+            <input id="cargasConectadas" name="Cargas conectadas o reportadas" type="text">
+          </div>
+          <div class="field full">
+            <label for="notasSistema">Notas del sistema</label>
+            <textarea id="notasSistema" name="Notas del sistema" placeholder="Incluya detalles de instalación, ambiente, ventilación, humedad, gabinete, cableado o cambios recientes."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div class="section-number">4</div>
+          <div>
+            <h2>Historial del fallo</h2>
+            <p class="section-note">Registre cuándo y bajo qué condición apareció la falla.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="question"><label for="histInstalado">¿El equipo fue instalado anteriormente?</label><select id="histInstalado" name="Equipo instalado anteriormente"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="histFalloProgramando">¿El fallo ocurrió durante programación o actualización?</label><select id="histFalloProgramando" name="Fallo durante programación o actualización"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="histFalloFuncionando">¿El fallo ocurrió luego de estar funcionando instalado?</label><select id="histFalloFuncionando" name="Fallo luego de estar funcionando"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="fields grid-2" style="padding:0">
+            <div class="field">
+              <label for="tiempoFuncionamiento">Tiempo aproximado funcionando antes del fallo</label>
+              <input id="tiempoFuncionamiento" name="Tiempo funcionando antes del fallo" type="text" placeholder="Ej. 3 meses, 2 días, nunca arrancó">
+            </div>
+            <div class="field">
+              <label for="instalador">Instalador o responsable anterior</label>
+              <input id="instalador" name="Instalador o responsable anterior" type="text">
+            </div>
+          </div>
+          <div class="field">
+            <label for="eventoPrevio">Evento previo reportado</label>
+            <textarea id="eventoPrevio" name="Evento previo reportado" placeholder="Tormenta, sobrevoltaje, inversión de polaridad, humedad, manipulación, cambio de configuración, traslado, etc."></textarea>
+          </div>
+          <div class="field">
+            <label for="configPrevioFallo">Cambios de configuración antes del fallo</label>
+            <textarea id="configPrevioFallo" name="Cambios de configuración antes del fallo"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section data-power-test-dependent>
+        <div class="section-head">
+          <div class="section-number">5</div>
+          <div>
+            <h2>Secuencia de encendido</h2>
+            <p class="section-note">Paso a paso para registrar cómo reacciona el inversor al conectar alimentación DC y cambiar la posición del switch.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <p class="instruction">Realice esta secuencia sin cargas CA conectadas y con los cables no necesarios retirados. Registre la reacción antes de continuar al siguiente paso.</p>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-index">1</div>
+              <div class="step-copy">
+                <div class="step-title">Preparación</div>
+                <div class="step-detail">Retire entrada CA, salida CA, cargas y accesorios no necesarios. Deje lista la alimentación DC o bancada de baterías.</div>
+              </div>
+              <div class="step-control">
+                <label for="pasoPreparacion">Resultado observado</label>
+                <select id="pasoPreparacion" name="Paso 1 - Preparación">
+                  <option value="">Seleccione</option>
+                  <option>Correcto, sin anomalías</option>
+                  <option>Daño visible antes de energizar</option>
+                  <option>Olor a quemado antes de energizar</option>
+                  <option>No aplica</option>
+                </select>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-index">2</div>
+              <div class="step-copy">
+                <div class="step-title">DC conectado con switch en OFF</div>
+                <div class="step-detail">Conecte la alimentación DC manteniendo el switch principal en OFF.</div>
+              </div>
+              <div class="step-control">
+                <label for="pasoDcOff">Reacción del inversor</label>
+                <select id="pasoDcOff" name="Paso 2 - DC conectado con switch en OFF">
+                  <option value="">Seleccione</option>
+                  <option>Sin LEDs ni ruido</option>
+                  <option>LED encendido o parpadeando</option>
+                  <option>Ruido, chispa o alarma</option>
+                  <option>Cortocircuito o disparo de protección DC</option>
+                  <option>Otro, detallar en notas</option>
+                  <option>No aplica</option>
+                </select>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-index">3</div>
+              <div class="step-copy">
+                <div class="step-title">Switch en ON</div>
+                <div class="step-detail">Cambie el switch a ON con la alimentación DC conectada y sin carga CA.</div>
+              </div>
+              <div class="step-control">
+                <label for="pasoDcOn">Reacción del inversor</label>
+                <select id="pasoDcOn" name="Paso 3 - Switch en ON con DC conectado">
+                  <option value="">Seleccione</option>
+                  <option>Arranque normal</option>
+                  <option>LED encendido o parpadeando</option>
+                  <option>Alarma o código de error</option>
+                  <option>Sin reacción</option>
+                  <option>Cortocircuito o disparo de protección DC</option>
+                  <option>Otro, detallar en notas</option>
+                  <option>No aplica</option>
+                </select>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-index">4</div>
+              <div class="step-copy">
+                <div class="step-title">Switch en Charger Only</div>
+                <div class="step-detail">Cambie el switch a Charger Only con la alimentación DC conectada. Si no hay entrada CA, no debería invertir.</div>
+              </div>
+              <div class="step-control">
+                <label for="pasoChargerOnly">Reacción del inversor</label>
+                <select id="pasoChargerOnly" name="Paso 4 - Switch en Charger Only">
+                  <option value="">Seleccione</option>
+                  <option>No invierte, sin salida CA</option>
+                  <option>LED de carga o espera encendido</option>
+                  <option>Alarma o código de error</option>
+                  <option>Se comporta igual que en ON</option>
+                  <option>Sin reacción</option>
+                  <option>Otro, detallar en notas</option>
+                  <option>No aplica</option>
+                </select>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-index">5</div>
+              <div class="step-copy">
+                <div class="step-title">Entrada CA en Charger Only</div>
+                <div class="step-detail">Si aplica, conecte entrada CA con el switch en Charger Only y confirme transferencia/carga.</div>
+              </div>
+              <div class="step-control">
+                <label for="pasoAcChargerOnly">Reacción con entrada CA</label>
+                <select id="pasoAcChargerOnly" name="Paso 5 - Entrada CA en Charger Only">
+                  <option value="">Seleccione</option>
+                  <option>Transfiere CA y carga batería</option>
+                  <option>Transfiere CA pero no carga</option>
+                  <option>No transfiere CA</option>
+                  <option>Alarma o código de error</option>
+                  <option>Otro, detallar en notas</option>
+                  <option>No aplica</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="notasSecuencia">Notas de la secuencia de encendido</label>
+            <textarea id="notasSecuencia" name="Notas de la secuencia de encendido" placeholder="Detalle LEDs, ruidos, olor, protecciones disparadas, tensión DC y cualquier reacción no listada."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section data-power-test-dependent>
+        <div class="section-head">
+          <div class="section-number">6</div>
+          <div>
+            <h2>Primer encendido</h2>
+            <p class="section-note">Retire todos los cables, conecte alimentación CC o bancada de baterías, y encienda la unidad con su interruptor principal.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <p class="instruction">Antes de encender: retire todos los cables de la unidad y conecte solamente la alimentación CC o la bancada de baterías.</p>
+          <div class="question"><label for="q09">¿Hay un cortocircuito CC?</label><select id="q09" name="Cortocircuito CC"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q10">¿Hay algún LED encendido o parpadeando?</label><select id="q10" name="LED encendido o parpadeando"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="result-box" data-model-condition="fuse-check">
+            <label for="fusibleResultado">Revise el fusible interno y cámbielo si está roto. ¿Cuál es el resultado?</label>
+            <textarea id="fusibleResultado" name="Resultado revisión fusible interno"></textarea>
+          </div>
+          <div class="question" data-model-condition="remote-link"><label for="q11">Revise si el enlace remoto está en su sitio. Si lo colocó, ¿hay algún LED encendido o parpadeando ahora?</label><select id="q11" name="LED tras revisar enlace remoto"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <p class="note" data-model-condition="remote-link">Nota: consulte el manual del producto para encontrar la ubicación del enlace remoto.</p>
+          <div class="question" data-model-condition="compact-dip"><label for="q12">Revise que el DIP 1 esté en “off” y el DIP 2 en “on”. Luego de corregirlos, ¿hay algún LED encendido o parpadeando?</label><select id="q12" name="LED tras revisar DIP MultiPlus Compact"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <p class="note" data-model-condition="compact-dip">Nota: para más información sobre interruptores DIP, véase el apartado 5.5 del manual del producto.</p>
+          <div class="question" data-model-condition="current-sensor"><label for="q13">¿El conector del sensor de corriente con enlace de cable está colocado entre “COM” e “INT”?</label><select id="q13" name="Conector sensor corriente MultiPlus-II"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <p class="note" data-model-condition="current-sensor">Nota: las unidades más antiguas pueden tener conector para auriculares; este paso no aplica a esos modelos.</p>
+          <div class="field">
+            <label for="notasEncendido">Notas del primer encendido</label>
+            <textarea id="notasEncendido" name="Notas del primer encendido"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section data-power-test-dependent>
+        <div class="section-head">
+          <div class="section-number">7</div>
+          <div>
+            <h2>Comunicación y programación</h2>
+            <p class="section-note">Revisión de Bluetooth, VictronConnect, VE.Configure, MK3-USB y eventos de programación.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="question"><label for="q14">¿Es la unidad un producto “Smart”, es decir, tiene Bluetooth integrado?</label><select id="q14" name="Producto Smart con Bluetooth integrado"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question" data-victronconnect-dependent><label for="q15">¿Está activo el Bluetooth, es decir, puede ver la unidad en la lista de dispositivos de VictronConnect?</label><select id="q15" name="Bluetooth visible en VictronConnect"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <p class="instruction" data-victronconnect-dependent>Si Bluetooth no está activo, confirme que no fue desactivado en los ajustes de VictronConnect y consulte el manual para reactivarlo.</p>
+          <div class="question" data-victronconnect-dependent><label for="q16">¿Está el Bluetooth activo ahora?</label><select id="q16" name="Bluetooth activo tras reactivación"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <p class="instruction" data-victronconnect-dependent>Si sigue inactivo, descarte problemas del teléfono o tablet, distancia de alcance y conexión simultánea con otro dispositivo.</p>
+          <div class="question" data-victronconnect-dependent><label for="q17">¿Está el Bluetooth activo en este momento?</label><select id="q17" name="Bluetooth activo al finalizar revisión"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="mk3Detectado">¿Se detecta el equipo por MK3-USB?</label><select id="mk3Detectado" name="Equipo detectado por MK3-USB"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="veConfigureDetectado">¿Se puede conectar con VE.Configure?</label><select id="veConfigureDetectado" name="Conexión con VE.Configure"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="cerboVrmDetectado">¿Se detecta en Cerbo GX / VRM?</label><select id="cerboVrmDetectado" name="Detección en Cerbo GX / VRM"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="falloActualizacionFirmware">¿Falló durante una actualización de firmware?</label><select id="falloActualizacionFirmware" name="Fallo durante actualización de firmware"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="falloCargaConfig">¿Falló al cargar o guardar configuración?</label><select id="falloCargaConfig" name="Fallo al cargar o guardar configuración"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="fields grid-2" style="padding:0">
+            <div class="field">
+              <label for="firmwareEncontrado">Firmware encontrado</label>
+              <input id="firmwareEncontrado" name="Firmware encontrado" type="text">
+            </div>
+            <div class="field">
+              <label for="firmwareIntentado">Firmware intentado</label>
+              <input id="firmwareIntentado" name="Firmware intentado" type="text">
+            </div>
+          </div>
+          <div class="field">
+            <label for="mensajeProgramacion">Código o mensaje durante conexión/programación</label>
+            <textarea id="mensajeProgramacion" name="Código o mensaje durante conexión/programación"></textarea>
+          </div>
+          <div class="field">
+            <label for="notasBluetooth">Notas de comunicación y programación</label>
+            <textarea id="notasBluetooth" name="Notas de comunicación y programación"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section data-power-test-dependent>
+        <div class="section-head">
+          <div class="section-number">8</div>
+          <div>
+            <h2>Firmware y ajustes</h2>
+            <p class="section-note">Actualización de firmware, respaldo de configuración y restablecimiento de valores predeterminados.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="question" data-victronconnect-dependent><label for="q19">¿El firmware está actualizado a la última versión?</label><select id="q19" name="Firmware actualizado"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <p class="instruction" data-victronconnect-dependent>Si no puede actualizar con VictronConnect, intente usar VE.Flash. Guarde los ajustes antes de restablecer valores predeterminados.</p>
+          <div class="question" data-victronconnect-dependent><label for="q20">¿Se guardaron los ajustes de la unidad y se archivaron con el número de serie?</label><select id="q20" name="Ajustes guardados y archivados"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question" data-victronconnect-dependent><label for="q21">¿Se restablecieron todos los ajustes a valores predeterminados?</label><select id="q21" name="Ajustes restablecidos a predeterminados"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question" data-victronconnect-dependent><label for="q22">¿Aparece algún código de error en VictronConnect?</label><select id="q22" name="Código de error en VictronConnect"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question" data-victronconnect-dependent><label for="q23">En caso afirmativo, ¿se ha resuelto?</label><select id="q23" name="Error resuelto"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="fields grid-2" style="padding:0" data-victronconnect-dependent>
+            <div class="field">
+              <label for="errorNumero">Número de error</label>
+              <input id="errorNumero" name="Número de error" type="text">
+            </div>
+            <div class="field">
+              <label for="errorNombre">Nombre del error</label>
+              <input id="errorNombre" name="Nombre del error" type="text">
+            </div>
+          </div>
+          <div class="field">
+            <label for="notasFirmware">Notas de firmware y ajustes</label>
+            <textarea id="notasFirmware" name="Notas de firmware y ajustes"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section data-power-test-dependent>
+        <div class="section-head">
+          <div class="section-number">9</div>
+          <div>
+            <h2>Pruebas eléctricas y funcionamiento</h2>
+            <p class="section-note">Mediciones DC/AC, prueba con carga y comportamiento del inversor.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="question" data-victronconnect-dependent><label for="q24">Mida la tensión CC en los terminales internos. ¿Coincide con la lectura de batería de VictronConnect?</label><select id="q24" name="Tensión CC coincide con VictronConnect"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="fields grid-2" style="padding:0">
+            <div class="field">
+              <label for="tensionCcMedida">Tensión CC medida</label>
+              <input id="tensionCcMedida" name="Tensión CC medida" type="text" placeholder="Ej. 52.4 VCC">
+            </div>
+            <div class="field" data-victronconnect-dependent>
+              <label for="tensionCcApp">Tensión CC en VictronConnect</label>
+              <input id="tensionCcApp" name="Tensión CC en VictronConnect" type="text" placeholder="Ej. 52.3 VCC">
+            </div>
+          </div>
+          <div class="question"><label for="q25">Mida la salida de CA con multímetro true RMS. ¿Mide 230 VCA o 120 VCA según la tensión nominal?</label><select id="q25" name="Salida CA nominal correcta"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="fields grid-2" style="padding:0">
+            <div class="field">
+              <label for="tensionCaMedida">Tensión CA medida</label>
+              <input id="tensionCaMedida" name="Tensión CA medida" type="text" placeholder="Ej. 120 VCA">
+            </div>
+            <div class="field" data-victronconnect-dependent>
+              <label for="tensionCaApp">Tensión CA en VictronConnect</label>
+              <input id="tensionCaApp" name="Tensión CA en VictronConnect" type="text">
+            </div>
+          </div>
+          <div class="question" data-victronconnect-dependent><label for="q26">¿Se corresponde la tensión CA medida con la lectura de tensión CA de VictronConnect?</label><select id="q26" name="Tensión CA coincide con VictronConnect"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="question"><label for="q27">Con carga CA resistiva, ¿puede alimentar una carga igual a su potencia nominal sin sobrecarga ni alarma de temperatura?</label><select id="q27" name="Carga nominal sin sobrecarga ni temperatura"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="field">
+            <label for="cargaPrueba">Carga usada en la prueba</label>
+            <input id="cargaPrueba" name="Carga usada en la prueba" type="text" placeholder="Ej. resistencias 4.5 kW">
+          </div>
+          <div class="question"><label for="q28">¿Hace la unidad un ruido inusual?</label><select id="q28" name="Ruido inusual"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>No aplica</option></select></div>
+          <div class="field">
+            <label for="notasFuncionamiento">Notas de pruebas eléctricas y funcionamiento</label>
+            <textarea id="notasFuncionamiento" name="Notas de pruebas eléctricas y funcionamiento"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div class="section-number">10</div>
+          <div>
+            <h2>Diagnóstico y cierre</h2>
+            <p class="section-note">Conclusión técnica, causa probable y recomendación de acción.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="question"><label for="fallaConfirmada">¿La falla fue confirmada durante la evaluación?</label><select id="fallaConfirmada" name="Falla confirmada"><option value="">Seleccione</option><option>Sí</option><option>No</option><option>Intermitente</option><option>No reproducida</option></select></div>
+          <div class="field">
+            <label for="areaProbableFallo">Área probable del fallo</label>
+            <select id="areaProbableFallo" name="Área probable del fallo">
+              <option value="">Seleccione</option>
+              <option>Comunicación</option>
+              <option>Firmware/configuración</option>
+              <option>Etapa DC</option>
+              <option>Etapa inversora AC</option>
+              <option>Cargador AC</option>
+              <option>Relé de transferencia</option>
+              <option>Daño físico/humedad</option>
+              <option>Instalación externa</option>
+              <option>No determinada</option>
+              <option>No aplica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="causaProbable">Causa probable</label>
+            <textarea id="causaProbable" name="Causa probable" placeholder="Explique la causa técnica más probable según la evidencia."></textarea>
+          </div>
+          <div class="field">
+            <label for="evidenciaDiagnostico">Evidencia que soporta el diagnóstico</label>
+            <textarea id="evidenciaDiagnostico" name="Evidencia que soporta el diagnóstico" placeholder="Mediciones, códigos, síntomas reproducidos, fotos o hallazgos visuales."></textarea>
+          </div>
+          <div class="field">
+            <label for="recomendacionFinal">Recomendación final</label>
+            <select id="recomendacionFinal" name="Recomendación final">
+              <option value="">Seleccione</option>
+              <option>Procede RMA</option>
+              <option>Reparación local</option>
+              <option>Reprogramar y devolver</option>
+              <option>Devolver a almacén</option>
+              <option>Reinstalar en proyecto</option>
+              <option>Requiere más pruebas</option>
+              <option>No procede RMA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="conclusion">Conclusión técnica / recomendación ampliada</label>
+            <textarea id="conclusion" name="Conclusión técnica / recomendación ampliada" placeholder="Resumen final para el informe."></textarea>
+          </div>
+          <div class="field">
+            <label for="tecnico">Técnico responsable del diagnóstico</label>
+            <input id="tecnico" name="Técnico responsable del diagnóstico" type="text">
+          </div>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <footer>
+    Archivo local. La exportación genera una hoja Excel con los campos del formulario, incluyendo los que no apliquen por modelo o condición de prueba.
+  </footer>
+
+  <script>
+    const form = document.getElementById('rmaForm');
+    const fields = Array.from(form.querySelectorAll('input, select, textarea'));
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const exportBtn = document.getElementById('exportBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const printBtn = document.getElementById('printBtn');
+    const modelField = document.getElementById('modelo');
+    const modelBlocks = Array.from(document.querySelectorAll('[data-model-condition]'));
+    const visualPowerField = document.getElementById('visualEnergizarSeguro');
+    const powerBlocks = Array.from(document.querySelectorAll('[data-power-test-dependent]'));
+    const victronConnectField = document.getElementById('victronConnectPossible');
+    const victronConnectBlocks = Array.from(document.querySelectorAll('[data-victronconnect-dependent]'));
+
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function markNotApplicable(field) {
+      if (field.tagName === 'SELECT') {
+        field.value = 'No aplica';
+      } else {
+        field.value = 'No aplica';
+      }
+      field.dataset.autoNotApplicable = 'true';
+    }
+
+    function clearAutomaticNotApplicable(field) {
+      if (field.dataset.autoNotApplicable === 'true') {
+        field.value = '';
+        delete field.dataset.autoNotApplicable;
+      }
+    }
+
+    function syncVictronConnectDependentFields() {
+      const shouldHide = victronConnectField.value === 'No' || victronConnectField.value === 'No aplica';
+      victronConnectBlocks.forEach((block) => {
+        const dependentFields = Array.from(block.querySelectorAll('input, select, textarea'));
+        block.classList.toggle('hidden-by-logic', shouldHide);
+        dependentFields.forEach((field) => {
+          if (shouldHide) {
+            markNotApplicable(field);
+          } else {
+            clearAutomaticNotApplicable(field);
+          }
+        });
+      });
+      updateProgress();
+    }
+
+    function syncPowerDependentFields() {
+      const shouldHide = visualPowerField.value === 'No, detener pruebas' || visualPowerField.value === 'Requiere aprobación';
+      powerBlocks.forEach((block) => {
+        const dependentFields = Array.from(block.querySelectorAll('input, select, textarea'));
+        block.classList.toggle('hidden-by-logic', shouldHide);
+        dependentFields.forEach((field) => {
+          if (shouldHide) {
+            markNotApplicable(field);
+          } else {
+            clearAutomaticNotApplicable(field);
+          }
+        });
+      });
+      updateProgress();
+    }
+
+    function selectedModelInfo() {
+      const model = modelField.value.toLowerCase();
+      const hasModel = model.trim() !== '';
+      const isCompact = model.includes('compact');
+      const isMultiPlusII = model.includes('multiplus-ii') || model.includes('multiplus ii');
+      const isSmallMultiPlus = /multiplus(?!-ii).*?(500|800|1200|1600)\s*va/.test(model);
+
+      return {
+        hasModel,
+        isCompact,
+        isMultiPlusII,
+        needsFuseCheck: isCompact || isSmallMultiPlus,
+        needsRemoteLink: hasModel && !isCompact,
+        needsDipCheck: isCompact,
+        needsCurrentSensor: isMultiPlusII
+      };
+    }
+
+    function modelConditionApplies(condition, info) {
+      if (condition === 'fuse-check') return info.needsFuseCheck;
+      if (condition === 'remote-link') return info.needsRemoteLink;
+      if (condition === 'compact-dip') return info.needsDipCheck;
+      if (condition === 'current-sensor') return info.needsCurrentSensor;
+      return true;
+    }
+
+    function syncModelDependentFields() {
+      const info = selectedModelInfo();
+      modelBlocks.forEach((block) => {
+        const shouldShow = modelConditionApplies(block.dataset.modelCondition, info);
+        const dependentFields = Array.from(block.querySelectorAll('input, select, textarea'));
+        block.classList.toggle('hidden-by-logic', !shouldShow);
+        dependentFields.forEach((field) => {
+          if (shouldShow) {
+            clearAutomaticNotApplicable(field);
+          } else {
+            markNotApplicable(field);
+          }
+        });
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = fields.filter((field) => field.value.trim() !== '').length;
+      const percent = fields.length ? Math.round((answered / fields.length) * 100) : 0;
+      progressFill.style.width = percent + '%';
+      progressText.textContent = answered + ' de ' + fields.length + ' campos completados (' + percent + '%)';
+    }
+
+    function sanitizeFilePart(value) {
+      return (value || 'sin-serie').trim().replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'sin-serie';
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sectionNameFor(field) {
+      const section = field.closest('section');
+      return section ? section.querySelector('h2').textContent.trim() : '';
+    }
+
+    function exportExcel() {
+      if (!form.reportValidity()) {
+        return;
+      }
+
+      const rows = fields.map((field) => ({
+        section: sectionNameFor(field),
+        field: field.name || field.id,
+        value: field.value
+      }));
+
+      const bodyRows = rows.map((row) => (
+        '<tr><td>' + escapeHtml(row.section) + '</td><td>' + escapeHtml(row.field) + '</td><td>' + escapeHtml(row.value) + '</td></tr>'
+      )).join('');
+
+      const html = '\ufeff' +
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="utf-8"><style>td,th{border:1px solid #999;padding:6px;vertical-align:top}th{background:#145ea8;color:#fff}</style></head>' +
+        '<body><table><thead><tr><th>Sección</th><th>Campo</th><th>Respuesta</th></tr></thead><tbody>' + bodyRows + '</tbody></table></body></html>';
+
+      const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const serial = sanitizeFilePart(document.getElementById('serie').value);
+      const model = sanitizeFilePart(document.getElementById('modelo').value);
+      const project = sanitizeFilePart(document.getElementById('proyecto').value);
+      const date = document.getElementById('fecha').value || new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = 'RMA_' + model + '_' + serial + '_' + project + '_' + date + '.xls';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearForm() {
+      const confirmed = window.confirm('¿Desea limpiar todos los campos del formulario?');
+      if (!confirmed) return;
+      form.reset();
+      document.getElementById('fecha').valueAsDate = new Date();
+      syncModelDependentFields();
+      syncVictronConnectDependentFields();
+      syncPowerDependentFields();
+    }
+
+    fields.forEach((field) => {
+      field.addEventListener('input', updateProgress);
+      field.addEventListener('change', updateProgress);
+    });
+
+    exportBtn.addEventListener('click', exportExcel);
+    clearBtn.addEventListener('click', clearForm);
+    printBtn.addEventListener('click', () => window.print());
+    modelField.addEventListener('change', () => {
+      syncModelDependentFields();
+      syncPowerDependentFields();
+    });
+    victronConnectField.addEventListener('change', () => {
+      syncVictronConnectDependentFields();
+      syncPowerDependentFields();
+    });
+    visualPowerField.addEventListener('change', () => {
+      syncModelDependentFields();
+      syncVictronConnectDependentFields();
+      syncPowerDependentFields();
+    });
+    syncModelDependentFields();
+    syncVictronConnectDependentFields();
+    syncPowerDependentFields();
+  </script>
+</body>
+</html>
